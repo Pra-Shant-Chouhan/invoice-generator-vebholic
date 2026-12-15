@@ -1,17 +1,20 @@
 import './App.css'
-import { Button } from './components/ui/button'
+import { useState } from 'react'
+import { InvoiceForm } from '@/components/invoice-form/InvoiceForm'
+import { InvoiceGrid } from '@/components/invoice-grid/InvoiceGrid'
+import type { Invoice } from '@/lib/types'
 
 function App() {
+  const [invoices, setInvoices] = useState<Invoice[]>([])
 
   return (
-    <>
-     <h1 className="text-3xl font-bold underline text-blue-500">
-        Welcome to Vite
-        <Button variant="default" size="default">
-          Default Button
-        </Button>
-      </h1>
-    </>
+    <main className="mx-auto flex max-w-6xl flex-col gap-6 p-4 sm:p-6">
+      <h1 className="text-xl font-semibold">Invoices</h1>
+      <InvoiceForm
+        onAdd={(invoice) => setInvoices((current) => [...current, invoice])}
+      />
+      <InvoiceGrid invoices={invoices} />
+    </main>
   )
 }
 

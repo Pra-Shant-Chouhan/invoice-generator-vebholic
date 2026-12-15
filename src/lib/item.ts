@@ -1,0 +1,24 @@
+import type { ItemField, LineItem } from './types'
+
+export const ITEM_FIELDS: readonly { name: ItemField; label: string }[] = [
+  { name: 'qty', label: 'Qty' },
+  { name: 'price', label: 'Price' },
+  { name: 'discountPct', label: 'Disc %' },
+  { name: 'discount', label: 'Discount' },
+  { name: 'taxPct', label: 'Tax %' },
+  { name: 'tax', label: 'Tax' },
+  { name: 'total', label: 'Total' },
+]
+
+export function newItem(): LineItem {
+  return {
+    id: crypto.randomUUID(),
+    qty: 1,
+    price: 0,
+    discountPct: 0,
+    discount: 0,
+    taxPct: 0,
+    tax: 0,
+    total: 0,
+  }
+}

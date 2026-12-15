@@ -1,20 +1,33 @@
 const moneyFormat = new Intl.NumberFormat('en-IN', {
   style: 'currency',
   currency: 'INR',
-  signDisplay: 'negative', // no "-₹0.00"
 })
 
 const percentFormat = new Intl.NumberFormat('en-IN', {
   maximumFractionDigits: 2,
-  signDisplay: 'negative',
 })
+
+const inputFormat = new Intl.NumberFormat('en-US', {
+  maximumFractionDigits: 2,
+  useGrouping: false,
+})
+
+/** Turns values that would display as "-0" into 0. */
+function dropNegativeZero(value: number): number {
+  return Math.abs(value) < 0.005 ? 0 : value
+}
 
 /** 123456.5 -> "₹1,23,456.50" */
 export function money(value: number): string {
-  return moneyFormat.format(value)
+  return moneyFormat.format(dropNegativeZero(value))
 }
 
 /** 12.345 -> "12.35%" (takes 0-100, not 0-1) */
 export function pct(value: number): string {
-  return `${percentFormat.format(value)}%`
+  return `${percentFormat.format(dropNegativeZero(value))}%`
+}
+
+/** Text for an editable number input: at most 2 decimals, no grouping. */
+export function inputText(value: number): string {
+  return inputFormat.format(dropNegativeZero(value))
 }

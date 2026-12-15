@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { money, pct } from './format'
+import { inputText, money, pct } from './format'
 import { recalcItem } from './recalc'
 import { invoiceSchema } from './schema'
 import type { Invoice, LineItem } from './types'
@@ -57,5 +57,8 @@ describe('format', () => {
     expect(money(123456.5)).toBe('₹1,23,456.50')
     expect(money(-0.001)).toBe('₹0.00')
     expect(pct(33.33333)).toBe('33.33%')
+    expect(inputText(33.33333)).toBe('33.33')
+    expect(inputText(1234.555)).toBe('1234.56')
+    expect(inputText(-0.001)).toBe('0')
   })
 })
