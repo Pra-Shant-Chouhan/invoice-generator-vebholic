@@ -32,10 +32,28 @@ export const itemSchema: z.ZodType<LineItem, LineItem> = z
     { path: ['total'], error: "Total doesn't match the other fields" },
   )
 
-export const invoiceSchema: z.ZodType<Invoice, Invoice> = z.object({
-  id: z.string(),
-  number: z.string().trim().min(1, 'Invoice number is required'),
-  customer: z.string().trim().min(1, 'Customer is required'),
-  date: z.iso.date('Enter a valid date'),
-  items: z.array(itemSchema).min(1, 'Add at least one item'),
-})
+const numberKey = (number: string) => number.trim().toLowerCase()
+
+/** Invoice schema that also rejects a number used by one of `others`. */
+export function uniqueInvoiceSchema(
+  others: readonly Invoice[],
+): z.ZodType<Invoice, Invoice> {
+  const taken = new Set(others.map(({ number }) => numberKey(number)))
+
+  return z.object({
+    id: z.string(),
+    number: z
+      .string()
+      .trim()
+      .min(1, 'Invoice number is required')
+      .refine((number) => !taken.has(numberKey(number)), {
+        error: 'Invoice number is already used',
+      }),
+    customer: z.string().trim().min(1, 'Customer is required'),
+    date: z.iso.date('Enter a valid date'),
+    items: z.array(itemSchema).min(1, 'Add at least one item'),
+  })
+}
+
+/** Checks one invoice on its own, without the unique number rule. */
+export const invoiceSchema = uniqueInvoiceSchema([])

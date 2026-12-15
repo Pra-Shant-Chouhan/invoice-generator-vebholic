@@ -43,6 +43,7 @@ export function InvoiceGrid({
             <EditableInvoiceRow
               key={invoice.id}
               draft={editing}
+              others={invoices.filter(({ id }) => id !== invoice.id)}
               onChange={onEditingChange}
               onSave={onSave}
               onCancel={() => onEditingChange(null)}

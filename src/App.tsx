@@ -26,6 +26,7 @@ function App() {
     <main className="mx-auto flex max-w-6xl flex-col gap-6 p-4 sm:p-6">
       <h1 className="text-xl font-semibold">Invoices</h1>
       <InvoiceForm
+        invoices={invoices}
         onAdd={(invoice) => updateInvoices([...invoices, invoice])}
       />
       <InvoiceGrid

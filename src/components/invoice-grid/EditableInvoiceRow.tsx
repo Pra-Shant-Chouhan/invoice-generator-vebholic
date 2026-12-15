@@ -5,12 +5,14 @@ import { TableCell, TableRow } from '@/components/ui/table'
 import { money } from '@/lib/format'
 import { INVOICE_FIELDS } from '@/lib/item'
 import { invoiceTotals } from '@/lib/recalc'
-import { invoiceSchema } from '@/lib/schema'
+import { uniqueInvoiceSchema } from '@/lib/schema'
 import type { Invoice } from '@/lib/types'
 import { EditableItemRow } from './EditableItemRow'
 
 interface EditableInvoiceRowProps {
   draft: Invoice
+  /** The other invoices, whose numbers can't be reused. */
+  others: readonly Invoice[]
   onChange: (draft: Invoice) => void
   onSave: (invoice: Invoice) => void
   onCancel: () => void
@@ -18,11 +20,12 @@ interface EditableInvoiceRowProps {
 
 export function EditableInvoiceRow({
   draft,
+  others,
   onChange,
   onSave,
   onCancel,
 }: EditableInvoiceRowProps) {
-  const result = invoiceSchema.safeParse(draft)
+  const result = uniqueInvoiceSchema(others).safeParse(draft)
 
   function errorAt(path: string): string | undefined {
     return result.error?.issues.find((issue) => issue.path.join('.') === path)

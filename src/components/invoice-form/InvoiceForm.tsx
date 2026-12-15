@@ -12,7 +12,7 @@ import {
 import { Field, FieldError, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { INVOICE_FIELDS, newItem } from '@/lib/item'
-import { invoiceSchema } from '@/lib/schema'
+import { uniqueInvoiceSchema } from '@/lib/schema'
 import type { Invoice } from '@/lib/types'
 import { FormTotals } from './FormTotals'
 import { LineItemRow } from './LineItemRow'
@@ -27,9 +27,15 @@ function newInvoice(): Invoice {
   }
 }
 
-export function InvoiceForm({ onAdd }: { onAdd: (invoice: Invoice) => void }) {
+interface InvoiceFormProps {
+  /** Existing invoices, whose numbers can't be reused. */
+  invoices: readonly Invoice[]
+  onAdd: (invoice: Invoice) => void
+}
+
+export function InvoiceForm({ invoices, onAdd }: InvoiceFormProps) {
   const form = useForm<Invoice>({
-    resolver: zodResolver(invoiceSchema),
+    resolver: zodResolver(uniqueInvoiceSchema(invoices)),
     defaultValues: newInvoice(),
   })
   const { control, formState, handleSubmit, register, reset } = form

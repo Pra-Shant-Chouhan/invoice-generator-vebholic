@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { inputText, money, pct } from './format'
 import { recalcItem } from './recalc'
-import { invoiceSchema } from './schema'
+import { invoiceSchema, uniqueInvoiceSchema } from './schema'
 import type { Invoice, LineItem } from './types'
 
 const item: LineItem = {
@@ -57,6 +57,22 @@ describe('invoiceSchema', () => {
     const value = withItem(recalcItem({ ...item, [name]: 0 }, name))
     const issues = invoiceSchema.safeParse(value).error?.issues
     expect(issues).toMatchObject([{ path: ['items', 0, name], message }])
+  })
+})
+
+describe('uniqueInvoiceSchema', () => {
+  const schema = uniqueInvoiceSchema([{ ...invoice, id: '2' }])
+
+  it.each(['INV-1', ' inv-1 '])('rejects the used number "%s"', (number) => {
+    // The blank customer checks that both errors are reported together.
+    const value = { ...invoice, number, customer: '' }
+    expect(schema.safeParse(value).error?.issues).toMatchObject([
+      { path: ['number'], message: 'Invoice number is already used' },
+      { path: ['customer'], message: 'Customer is required' },
+    ])
+  })
+  it('accepts an unused number', () => {
+    expect(schema.safeParse({ ...invoice, number: 'INV-2' }).success).toBe(true)
   })
 })
 
