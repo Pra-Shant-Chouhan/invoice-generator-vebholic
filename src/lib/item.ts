@@ -1,3 +1,4 @@
+import { inputText, money, pct } from './format'
 import type { ItemField, LineItem } from './types'
 
 export const INVOICE_FIELDS = [
@@ -19,6 +20,23 @@ export const ITEM_FIELDS: readonly {
   { name: 'tax', label: 'Tax' },
   { name: 'total', label: 'Total' },
 ]
+
+/** Read-only text for one field of an item. */
+export function itemText(
+  item: LineItem,
+  name: ItemField,
+  formatMoney: (value: number) => string = money,
+): string {
+  switch (name) {
+    case 'qty':
+      return inputText(item.qty)
+    case 'discountPct':
+    case 'taxPct':
+      return pct(item[name])
+    default:
+      return formatMoney(item[name])
+  }
+}
 
 export function newItem(): LineItem {
   return {

@@ -3,6 +3,11 @@ const moneyFormat = new Intl.NumberFormat('en-IN', {
   currency: 'INR',
 })
 
+const amountFormat = new Intl.NumberFormat('en-IN', {
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2,
+})
+
 const percentFormat = new Intl.NumberFormat('en-IN', {
   maximumFractionDigits: 2,
 })
@@ -20,6 +25,17 @@ function dropNegativeZero(value: number): number {
 /** 123456.5 -> "₹1,23,456.50" */
 export function money(value: number): string {
   return moneyFormat.format(dropNegativeZero(value))
+}
+
+/** 123456.5 -> "1,23,456.50" */
+export function amount(value: number): string {
+  return amountFormat.format(dropNegativeZero(value))
+}
+
+/** 123456.5 -> "INR 1,23,456.50", for PDF fonts, which have no "₹". */
+export function moneyCode(value: number): string {
+  const text = `INR ${amount(Math.abs(value))}`
+  return dropNegativeZero(value) < 0 ? `-${text}` : text
 }
 
 /** 12.345 -> "12.35%" (takes 0-100, not 0-1) */

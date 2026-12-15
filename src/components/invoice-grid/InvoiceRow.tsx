@@ -3,6 +3,8 @@ import { TableCell, TableRow } from '@/components/ui/table'
 import { money } from '@/lib/format'
 import { invoiceTotals } from '@/lib/recalc'
 import type { Invoice } from '@/lib/types'
+import { DownloadButton } from './DownloadButton'
+import { InvoiceView } from './InvoiceView'
 
 interface InvoiceRowProps {
   invoice: Invoice
@@ -28,6 +30,8 @@ export function InvoiceRow({
       </TableCell>
       <TableCell>
         <div className="flex justify-end gap-2">
+          <InvoiceView invoice={invoice} />
+          <DownloadButton invoice={invoice} />
           <Button
             type="button"
             variant="outline"
