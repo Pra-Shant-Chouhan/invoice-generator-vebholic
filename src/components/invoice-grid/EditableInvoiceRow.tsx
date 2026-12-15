@@ -55,22 +55,7 @@ export function EditableInvoiceRow({
         <TableCell className="text-right tabular-nums">
           {money(invoiceTotals(draft.items).total)}
         </TableCell>
-        <TableCell>
-          <div className="flex justify-end gap-2">
-            <Button
-              type="button"
-              disabled={!result.success}
-              onClick={() => {
-                if (result.success) onSave(result.data)
-              }}
-            >
-              Save
-            </Button>
-            <Button type="button" variant="outline" onClick={onCancel}>
-              Cancel
-            </Button>
-          </div>
-        </TableCell>
+        <TableCell />
       </TableRow>
       {draft.items.map((item, index) => (
         <EditableItemRow
@@ -82,6 +67,25 @@ export function EditableInvoiceRow({
           }
         />
       ))}
+      <TableRow>
+        <TableCell colSpan={6}>
+          {/* Stays in view when the table scrolls sideways. */}
+          <div className="sticky left-2 flex w-[calc(100cqw-1rem)] justify-end gap-2">
+            <Button type="button" variant="outline" onClick={onCancel}>
+              Cancel
+            </Button>
+            <Button
+              type="button"
+              disabled={!result.success}
+              onClick={() => {
+                if (result.success) onSave(result.data)
+              }}
+            >
+              Save
+            </Button>
+          </div>
+        </TableCell>
+      </TableRow>
     </>
   )
 }

@@ -19,6 +19,10 @@ export function InvoiceRow({
   onEdit,
   onDelete,
 }: InvoiceRowProps) {
+  function confirmDelete() {
+    if (window.confirm(`Delete invoice ${invoice.number}?`)) onDelete()
+  }
+
   return (
     <TableRow>
       <TableCell>{invoice.number}</TableCell>
@@ -45,7 +49,7 @@ export function InvoiceRow({
             type="button"
             variant="destructive"
             aria-label={`Delete invoice ${invoice.number}`}
-            onClick={onDelete}
+            onClick={confirmDelete}
           >
             Delete
           </Button>

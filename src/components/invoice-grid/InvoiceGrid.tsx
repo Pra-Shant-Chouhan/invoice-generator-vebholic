@@ -1,3 +1,4 @@
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import {
   Table,
   TableBody,
@@ -26,40 +27,54 @@ export function InvoiceGrid({
   onDelete,
 }: InvoiceGridProps) {
   return (
-    <Table>
-      <TableHeader>
-        <TableRow>
-          <TableHead>Number</TableHead>
-          <TableHead>Customer</TableHead>
-          <TableHead>Date</TableHead>
-          <TableHead className="text-right">Items</TableHead>
-          <TableHead className="text-right">Total</TableHead>
-          <TableHead className="text-right">Actions</TableHead>
-        </TableRow>
-      </TableHeader>
-      <TableBody>
-        {invoices.map((invoice) =>
-          editing?.id === invoice.id ? (
-            <EditableInvoiceRow
-              key={invoice.id}
-              draft={editing}
-              others={invoices.filter(({ id }) => id !== invoice.id)}
-              onChange={onEditingChange}
-              onSave={onSave}
-              onCancel={() => onEditingChange(null)}
-            />
-          ) : (
-            <InvoiceRow
-              key={invoice.id}
-              invoice={invoice}
-              // Starting a second edit would silently discard the first.
-              canEdit={editing === null}
-              onEdit={() => onEditingChange(structuredClone(invoice))}
-              onDelete={() => onDelete(invoice.id)}
-            />
-          ),
+    <Card>
+      <CardHeader>
+        <CardTitle>Invoices</CardTitle>
+      </CardHeader>
+      {/* A size container, so edit rows can match the visible width. */}
+      <CardContent className="@container">
+        {invoices.length === 0 ? (
+          <p className="py-8 text-center text-muted-foreground">
+            No invoices yet. Fill in the form above to add the first one.
+          </p>
+        ) : (
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Number</TableHead>
+                  <TableHead>Customer</TableHead>
+                  <TableHead>Date</TableHead>
+                  <TableHead className="text-right">Items</TableHead>
+                  <TableHead className="text-right">Total</TableHead>
+                  <TableHead className="text-right">Actions</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {invoices.map((invoice) =>
+                  editing?.id === invoice.id ? (
+                    <EditableInvoiceRow
+                      key={invoice.id}
+                      draft={editing}
+                      others={invoices.filter(({ id }) => id !== invoice.id)}
+                      onChange={onEditingChange}
+                      onSave={onSave}
+                      onCancel={() => onEditingChange(null)}
+                    />
+                  ) : (
+                    <InvoiceRow
+                      key={invoice.id}
+                      invoice={invoice}
+                      // Starting a second edit would silently discard the first.
+                      canEdit={editing === null}
+                      onEdit={() => onEditingChange(structuredClone(invoice))}
+                      onDelete={() => onDelete(invoice.id)}
+                    />
+                  ),
+                )}
+              </TableBody>
+            </Table>
         )}
-      </TableBody>
-    </Table>
+      </CardContent>
+    </Card>
   )
 }

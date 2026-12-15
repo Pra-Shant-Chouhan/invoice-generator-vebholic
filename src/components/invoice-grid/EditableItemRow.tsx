@@ -18,9 +18,10 @@ export function EditableItemRow({
   onChange,
 }: EditableItemRowProps) {
   return (
-    <TableRow>
+    <TableRow className="border-b-0">
       <TableCell colSpan={6} className="whitespace-normal">
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-7">
+        {/* Stays in view when the table scrolls sideways. */}
+        <div className="sticky left-2 grid w-[calc(100cqw-1rem)] grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-7">
           {ITEM_FIELDS.map(({ name, label, required }) => {
             const id = `edit-${item.id}-${name}`
             const error = errorFor(name)
