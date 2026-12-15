@@ -1,0 +1,61 @@
+import { describe, expect, it } from 'vitest'
+import { money, pct } from './format'
+import { recalcItem } from './recalc'
+import { invoiceSchema } from './schema'
+import type { Invoice, LineItem } from './types'
+
+const item: LineItem = {
+  id: 'a',
+  qty: 2,
+  price: 100,
+  discountPct: 10,
+  discount: 20,
+  taxPct: 5,
+  tax: 9,
+  total: 189,
+}
+const invoice: Invoice = {
+  id: '1',
+  number: 'INV-1',
+  customer: 'Acme',
+  date: '2026-01-31',
+  items: [item],
+}
+const isValid = (value: Invoice) => invoiceSchema.safeParse(value).success
+const withItem = (patch: Partial<LineItem>) => ({
+  ...invoice,
+  items: [{ ...item, ...patch }],
+})
+
+describe('invoiceSchema', () => {
+  it('accepts a valid invoice', () => {
+    expect(isValid(invoice)).toBe(true)
+  })
+  it('accepts unrounded recalculated values', () => {
+    const edited = recalcItem({ ...item, qty: 3, total: 100 }, 'total')
+    expect(isValid(withItem(edited))).toBe(true)
+  })
+  it.each([
+    ['no items', { ...invoice, items: [] }],
+    ['blank customer', { ...invoice, customer: ' ' }],
+    ['bad date', { ...invoice, date: '' }],
+    ['qty below 1', withItem(recalcItem({ ...item, qty: 0 }, 'qty'))],
+    ['negative price', withItem(recalcItem({ ...item, price: -1 }, 'price'))],
+    [
+      'percent over 100',
+      withItem(recalcItem({ ...item, taxPct: 101 }, 'taxPct')),
+    ],
+    ['NaN', withItem({ price: NaN })],
+    ['total out of step', withItem({ total: 50 })],
+  ])('rejects %s', (_, value) => {
+    expect(isValid(value)).toBe(false)
+  })
+})
+
+describe('format', () => {
+  it('rounds for display', () => {
+    expect(money(123456.5)).toBe('₹1,23,456.50')
+    expect(money(-0.001)).toBe('₹0.00')
+    expect(pct(33.33333)).toBe('33.33%')
+  })
+})
