@@ -22,6 +22,7 @@ export function NumberInput({
   value,
   onChange,
   onBlur,
+  onFocus,
   inputRef,
   ...props
 }: NumberInputProps) {
@@ -39,6 +40,10 @@ export function NumberInput({
         }
       }}
       onChange={(event) => onChange(Number(event.target.value))}
+      onFocus={(event) => {
+        event.target.select() // typing replaces the current value
+        onFocus?.(event)
+      }}
       onBlur={(event) => {
         event.target.value = inputText(value)
         onBlur?.(event)

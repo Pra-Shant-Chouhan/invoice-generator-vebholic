@@ -6,14 +6,21 @@ const amount = z
   .min(0, 'Must be 0 or more')
 const percent = amount.max(100, 'Must be 100 or less')
 
+/** An empty number input counts as 0, so 0 means "not filled in". */
+const required = (label: string) =>
+  z
+    .number({ error: 'Enter a number' })
+    .min(0, 'Must be more than 0')
+    .refine((value) => value !== 0, `${label} is required`)
+
 export const itemSchema: z.ZodType<LineItem, LineItem> = z
   .object({
     id: z.string(),
     qty: z.number({ error: 'Enter a number' }).min(1, 'Must be 1 or more'),
-    price: amount,
+    price: required('Price'),
     discountPct: percent,
     discount: amount,
-    taxPct: percent,
+    taxPct: required('Tax %').max(100, 'Must be 100 or less'),
     tax: amount,
     total: amount,
   })

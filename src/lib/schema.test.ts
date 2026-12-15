@@ -50,6 +50,14 @@ describe('invoiceSchema', () => {
   ])('rejects %s', (_, value) => {
     expect(isValid(value)).toBe(false)
   })
+  it.each([
+    ['price', 'Price is required'],
+    ['taxPct', 'Tax % is required'],
+  ] as const)('requires %s', (name, message) => {
+    const value = withItem(recalcItem({ ...item, [name]: 0 }, name))
+    const issues = invoiceSchema.safeParse(value).error?.issues
+    expect(issues).toMatchObject([{ path: ['items', 0, name], message }])
+  })
 })
 
 describe('format', () => {

@@ -6,12 +6,16 @@ export const INVOICE_FIELDS = [
   { name: 'date', label: 'Date', type: 'date' },
 ] as const
 
-export const ITEM_FIELDS: readonly { name: ItemField; label: string }[] = [
+export const ITEM_FIELDS: readonly {
+  name: ItemField
+  label: string
+  required?: boolean
+}[] = [
   { name: 'qty', label: 'Qty' },
-  { name: 'price', label: 'Price' },
+  { name: 'price', label: 'Price', required: true },
   { name: 'discountPct', label: 'Disc %' },
   { name: 'discount', label: 'Discount' },
-  { name: 'taxPct', label: 'Tax %' },
+  { name: 'taxPct', label: 'Tax %', required: true },
   { name: 'tax', label: 'Tax' },
   { name: 'total', label: 'Total' },
 ]

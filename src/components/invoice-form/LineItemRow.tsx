@@ -5,9 +5,10 @@ import {
   useFormState,
   type Control,
 } from 'react-hook-form'
+import { ItemFieldLabel } from '@/components/ItemFieldLabel'
 import { NumberInput } from '@/components/NumberInput'
 import { Button } from '@/components/ui/button'
-import { Field, FieldError, FieldLabel } from '@/components/ui/field'
+import { Field, FieldError } from '@/components/ui/field'
 import { ITEM_FIELDS } from '@/lib/item'
 import { recalcItem } from '@/lib/recalc'
 import type { Invoice, ItemField } from '@/lib/types'
@@ -17,6 +18,7 @@ interface LineItemFieldProps {
   index: number
   name: ItemField
   label: string
+  required?: boolean
   onEdit: (name: ItemField, value: number) => void
 }
 
@@ -25,6 +27,7 @@ function LineItemField({
   index,
   name,
   label,
+  required,
   onEdit,
 }: LineItemFieldProps) {
   const { field, fieldState } = useController({
@@ -34,7 +37,7 @@ function LineItemField({
 
   return (
     <Field data-invalid={fieldState.invalid}>
-      <FieldLabel htmlFor={field.name}>{label}</FieldLabel>
+      <ItemFieldLabel htmlFor={field.name} label={label} required={required} />
       <NumberInput
         id={field.name}
         name={field.name}
@@ -45,6 +48,7 @@ function LineItemField({
           onEdit(name, value)
         }}
         onBlur={field.onBlur}
+        aria-required={required}
         aria-invalid={fieldState.invalid}
       />
       <FieldError errors={[fieldState.error]} />
@@ -78,13 +82,14 @@ export function LineItemRow({ index, canRemove, onRemove }: LineItemRowProps) {
   return (
     <div className="flex items-start gap-2 rounded-md border p-3">
       <div className="grid flex-1 grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-7">
-        {ITEM_FIELDS.map(({ name, label }) => (
+        {ITEM_FIELDS.map(({ name, label, required }) => (
           <LineItemField
             key={name}
             control={control}
             index={index}
             name={name}
             label={label}
+            required={required}
             onEdit={handleEdit}
           />
         ))}
