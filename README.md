@@ -10,7 +10,9 @@ A small invoicing app built with React and TypeScript. Create invoices with seve
 - **Inline editing:** edit an invoice and its items directly in the grid, then save or cancel.
 - **Validation:** price and tax are required, percentages can't exceed 100, and invoice numbers must be unique.
 - **View and download:** open an invoice in a dialog, or save it as a PDF.
-- **Saved in the browser:** invoices are kept in `localStorage`, so they survive a refresh.
+- **Company details:** add your logo, address, GSTIN and signature once, and they appear on every invoice and PDF.
+- **Indian dates:** dates are shown as `31-Jan-2026`; you can type them or use the calendar.
+- **Saved in the browser:** invoices and company details are kept in `localStorage`, so they survive a refresh.
 
 ## Run it locally
 
@@ -75,6 +77,7 @@ The new invoice form keeps its values in react-hook-form. Totals are calculated 
 src/
   App.tsx                    the two useState, and saving
   components/
+    company/                 company settings, logo and signature
     invoice-form/            new invoice form
     invoice-grid/            grid, inline editing, view dialog, download
     ui/                      shadcn/ui components
@@ -83,7 +86,8 @@ src/
     schema.ts                zod validation
     storage.ts               localStorage load and save
     pdf.ts                   PDF generation
-    format.ts                number and currency formatting
+    image.ts                 shrinks uploaded images
+    format.ts                number, currency and date formatting
 ```
 
 The logic in `src/lib` is covered by unit tests.
@@ -95,5 +99,6 @@ React, TypeScript, Vite, Tailwind CSS, shadcn/ui, react-hook-form, zod, jsPDF an
 ## Known limits
 
 - Invoices are stored only in the browser they were created in.
+- Company details aren't stored per invoice, so changing them also changes older invoices.
 - 0% tax isn't accepted, because an empty number field counts as 0.
 - PDFs show `INR` instead of `₹`, and only support Latin characters.

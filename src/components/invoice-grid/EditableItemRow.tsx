@@ -8,12 +8,15 @@ import type { ItemField, LineItem } from '@/lib/types'
 
 interface EditableItemRowProps {
   item: LineItem
+  /** 1 for the first item. */
+  position: number
   errorFor: (name: ItemField) => string | undefined
   onChange: (item: LineItem) => void
 }
 
 export function EditableItemRow({
   item,
+  position,
   errorFor,
   onChange,
 }: EditableItemRowProps) {
@@ -22,6 +25,9 @@ export function EditableItemRow({
       <TableCell colSpan={6} className="whitespace-normal">
         {/* Stays in view when the table scrolls sideways. */}
         <div className="sticky left-2 grid w-[calc(100cqw-1rem)] grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-7">
+          <p className="col-span-full font-medium text-muted-foreground">
+            Item {position}
+          </p>
           {ITEM_FIELDS.map(({ name, label, required }) => {
             const id = `edit-${item.id}-${name}`
             const error = errorFor(name)

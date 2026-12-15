@@ -1,8 +1,14 @@
+import { Download } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { downloadInvoicePdf } from '@/lib/pdf'
 import type { Invoice } from '@/lib/types'
 
-export function DownloadButton({ invoice }: { invoice: Invoice }) {
+interface DownloadButtonProps {
+  invoice: Invoice
+  iconOnly?: boolean
+}
+
+export function DownloadButton({ invoice, iconOnly }: DownloadButtonProps) {
   async function download() {
     try {
       await downloadInvoicePdf(invoice)
@@ -15,11 +21,14 @@ export function DownloadButton({ invoice }: { invoice: Invoice }) {
   return (
     <Button
       type="button"
-      variant="outline"
+      variant={iconOnly ? 'ghost' : 'default'}
+      size={iconOnly ? 'icon-lg' : 'default'}
+      title="Download PDF"
       aria-label={`Download invoice ${invoice.number}`}
       onClick={() => void download()}
     >
-      Download
+      <Download />
+      {!iconOnly && 'Download PDF'}
     </Button>
   )
 }

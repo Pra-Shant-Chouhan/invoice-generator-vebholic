@@ -1,3 +1,4 @@
+import { DateInput } from '@/components/DateInput'
 import { Button } from '@/components/ui/button'
 import { FieldError } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
@@ -35,19 +36,28 @@ export function EditableInvoiceRow({
   return (
     <>
       <TableRow className="border-b-0">
-        {INVOICE_FIELDS.map(({ name, label, type }) => (
+        {INVOICE_FIELDS.map(({ name, label }) => (
           <TableCell key={name} className="align-top whitespace-normal">
-            <Input
-              type={type}
-              className="min-w-28"
-              aria-label={label}
-              aria-invalid={!!errorAt(name)}
-              autoFocus={name === 'number'}
-              value={draft[name]}
-              onChange={(event) =>
-                onChange({ ...draft, [name]: event.target.value })
-              }
-            />
+            {name === 'date' ? (
+              <DateInput
+                className="min-w-36"
+                aria-label={label}
+                aria-invalid={!!errorAt(name)}
+                value={draft.date}
+                onChange={(date) => onChange({ ...draft, date })}
+              />
+            ) : (
+              <Input
+                className="min-w-28"
+                aria-label={label}
+                aria-invalid={!!errorAt(name)}
+                autoFocus={name === 'number'}
+                value={draft[name]}
+                onChange={(event) =>
+                  onChange({ ...draft, [name]: event.target.value })
+                }
+              />
+            )}
             <FieldError>{errorAt(name)}</FieldError>
           </TableCell>
         ))}
@@ -61,6 +71,7 @@ export function EditableInvoiceRow({
         <EditableItemRow
           key={item.id}
           item={item}
+          position={index + 1}
           errorFor={(name) => errorAt(`items.${index}.${name}`)}
           onChange={(next) =>
             onChange({ ...draft, items: draft.items.with(index, next) })

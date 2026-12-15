@@ -1,6 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Plus } from 'lucide-react'
-import { FormProvider, useFieldArray, useForm } from 'react-hook-form'
+import { Controller, FormProvider, useFieldArray, useForm } from 'react-hook-form'
+import { DateInput } from '@/components/DateInput'
 import { Button } from '@/components/ui/button'
 import {
   Card,
@@ -59,20 +60,38 @@ export function InvoiceForm({ invoices, onAdd }: InvoiceFormProps) {
           </CardHeader>
           <CardContent className="flex flex-col gap-4">
             <div className="grid gap-4 sm:grid-cols-3">
-              {INVOICE_FIELDS.map(({ name, label, type }) => (
+              {INVOICE_FIELDS.map(({ name, label }) => (
                 <Field key={name} data-invalid={!!formState.errors[name]}>
                   <FieldLabel htmlFor={name}>{label}</FieldLabel>
-                  <Input
-                    id={name}
-                    type={type}
-                    aria-invalid={!!formState.errors[name]}
-                    {...register(name)}
-                  />
+                  {name === 'date' ? (
+                    <Controller
+                      control={control}
+                      name={name}
+                      render={({ field }) => (
+                        <DateInput
+                          id={name}
+                          name={name}
+                          inputRef={field.ref}
+                          value={field.value}
+                          onChange={field.onChange}
+                          onBlur={field.onBlur}
+                          aria-invalid={!!formState.errors[name]}
+                        />
+                      )}
+                    />
+                  ) : (
+                    <Input
+                      id={name}
+                      aria-invalid={!!formState.errors[name]}
+                      {...register(name)}
+                    />
+                  )}
                   <FieldError errors={[formState.errors[name]]} />
                 </Field>
               ))}
             </div>
 
+            <h2 className="text-sm font-medium">Items</h2>
             {fields.map((item, index) => (
               <LineItemRow
                 key={item.key}

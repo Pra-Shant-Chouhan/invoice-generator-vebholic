@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { inputText, money, pct } from './format'
 import { recalcItem } from './recalc'
-import { invoiceSchema, uniqueInvoiceSchema } from './schema'
+import { EMPTY_COMPANY } from './company'
+import { companySchema, invoiceSchema, uniqueInvoiceSchema } from './schema'
 import type { Invoice, LineItem } from './types'
 
 const item: LineItem = {
@@ -84,5 +85,17 @@ describe('format', () => {
     expect(inputText(33.33333)).toBe('33.33')
     expect(inputText(1234.555)).toBe('1234.56')
     expect(inputText(-0.001)).toBe('0')
+  })
+})
+
+describe('companySchema', () => {
+  const isValid = (changes: object) =>
+    companySchema.safeParse({ ...EMPTY_COMPANY, ...changes }).success
+
+  it('accepts empty details', () => expect(isValid({})).toBe(true))
+  it('checks email and GSTIN only when filled in', () => {
+    expect(isValid({ email: 'a@example.com', gstin: '27abcde1234f1z5' })).toBe(true)
+    expect(isValid({ email: 'nope' })).toBe(false)
+    expect(isValid({ gstin: '123' })).toBe(false)
   })
 })

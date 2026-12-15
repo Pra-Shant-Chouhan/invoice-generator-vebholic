@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import type { Invoice, LineItem } from './types'
+import type { Company, Invoice, LineItem } from './types'
 
 const amount = z
   .number({ error: 'Enter a number' })
@@ -57,3 +57,28 @@ export function uniqueInvoiceSchema(
 
 /** Checks one invoice on its own, without the unique number rule. */
 export const invoiceSchema = uniqueInvoiceSchema([])
+
+const image = z.union([
+  z.literal(''),
+  z.string().startsWith('data:image/png;base64,', 'Choose an image'),
+])
+
+/** Every field is optional; email and GSTIN are checked only if filled in. */
+export const companySchema: z.ZodType<Company, Company> = z.object({
+  name: z.string().trim(),
+  address: z.string().trim(),
+  phone: z.string().trim(),
+  email: z
+    .string()
+    .trim()
+    .refine((value) => value === '' || z.email().safeParse(value).success, {
+      error: 'Enter a valid email',
+    }),
+  gstin: z
+    .string()
+    .trim()
+    .toUpperCase()
+    .regex(/^(\d{2}[A-Z]{5}\d{4}[A-Z][1-9A-Z]Z[\dA-Z])?$/, 'Enter a valid GSTIN'),
+  logo: image,
+  signature: image,
+})

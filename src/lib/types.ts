@@ -27,3 +27,16 @@ export interface InvoiceTotals {
   tax: number
   total: number
 }
+
+/** The user's own business, shown on every invoice. Empty means not set. */
+export interface Company {
+  name: string
+  address: string
+  phone: string
+  email: string
+  gstin: string
+  /** PNG data URL */
+  logo: string
+  /** PNG data URL */
+  signature: string
+}

@@ -1,10 +1,10 @@
-import { inputText, money, pct } from './format'
-import type { ItemField, LineItem } from './types'
+import { formatDate, inputText, money, pct } from './format'
+import type { Invoice, ItemField, LineItem } from './types'
 
 export const INVOICE_FIELDS = [
-  { name: 'number', label: 'Invoice number', type: 'text' },
-  { name: 'customer', label: 'Customer', type: 'text' },
-  { name: 'date', label: 'Date', type: 'date' },
+  { name: 'number', label: 'Invoice number' },
+  { name: 'customer', label: 'Customer' },
+  { name: 'date', label: 'Date' },
 ] as const
 
 export const ITEM_FIELDS: readonly {
@@ -20,6 +20,14 @@ export const ITEM_FIELDS: readonly {
   { name: 'tax', label: 'Tax' },
   { name: 'total', label: 'Total' },
 ]
+
+/** Read-only text for one field of an invoice. */
+export function invoiceText(
+  invoice: Invoice,
+  name: (typeof INVOICE_FIELDS)[number]['name'],
+): string {
+  return name === 'date' ? formatDate(invoice.date) : invoice[name]
+}
 
 /** Read-only text for one field of an item. */
 export function itemText(

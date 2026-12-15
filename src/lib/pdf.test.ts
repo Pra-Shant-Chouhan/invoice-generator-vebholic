@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { EMPTY_COMPANY } from './company'
 import { buildInvoicePdf, invoiceFileName } from './pdf'
 import { recalcItem } from './recalc'
 import type { Invoice, LineItem } from './types'
@@ -15,6 +16,9 @@ const invoice: Invoice = {
   date: '2026-01-31',
   items: [item('a', 2, 100), item('b', 1, 100000)],
 }
+
+const PNG =
+  'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAIAAAABCAYAAAD0In+KAAAADklEQVR4nGNgYPjfAMIACwEC/2HyYoAAAAAASUVORK5CYII='
 
 describe('invoiceFileName', () => {
   it.each([
@@ -33,7 +37,7 @@ describe('buildInvoicePdf', () => {
     for (const expected of [
       'INV-1',
       'Acme Ltd',
-      '2026-01-31',
+      '31-Jan-2026',
       '212.40',
       '1,06,200.00',
       'INR 1,00,200.00',
@@ -43,6 +47,34 @@ describe('buildInvoicePdf', () => {
     ]) {
       expect(text).toContain(`(${expected})`)
     }
+  })
+  it('leaves out company parts that are not set', async () => {
+    const text = (await buildInvoicePdf(invoice)).output()
+    expect(text).not.toContain('Authorised signatory')
+    expect(text).not.toContain('GSTIN')
+    expect(text).not.toContain('/Subtype /Image')
+  })
+  it('contains the company details, logo and signature', async () => {
+    const text = (
+      await buildInvoicePdf(invoice, {
+        ...EMPTY_COMPANY,
+        name: 'My Shop',
+        address: '1 MG Road\nPune',
+        gstin: '27ABCDE1234F1Z5',
+        logo: PNG,
+        signature: PNG,
+      })
+    ).output()
+    for (const expected of [
+      'My Shop',
+      '1 MG Road',
+      'Pune',
+      'GSTIN: 27ABCDE1234F1Z5',
+      'Authorised signatory',
+    ]) {
+      expect(text).toContain(`(${expected})`)
+    }
+    expect(text).toContain('/Subtype /Image')
   })
   it('continues on more pages when there are many items', async () => {
     const items = Array.from({ length: 60 }, (_, i) => item(String(i), 1, 5))

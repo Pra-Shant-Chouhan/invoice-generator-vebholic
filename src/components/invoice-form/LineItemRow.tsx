@@ -80,8 +80,22 @@ export function LineItemRow({ index, canRemove, onRemove }: LineItemRowProps) {
   }
 
   return (
-    <div className="flex items-start gap-2 rounded-md border p-3">
-      <div className="grid flex-1 grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-7">
+    <div className="flex flex-col gap-2 rounded-md border bg-muted/40 p-3">
+      <div className="flex items-center justify-between">
+        <h3 className="font-medium text-muted-foreground">Item {index + 1}</h3>
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon"
+          title="Remove item"
+          aria-label={`Remove item ${index + 1}`}
+          disabled={!canRemove}
+          onClick={onRemove}
+        >
+          <Trash2 />
+        </Button>
+      </div>
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-7">
         {ITEM_FIELDS.map(({ name, label, required }) => (
           <LineItemField
             key={name}
@@ -94,17 +108,6 @@ export function LineItemRow({ index, canRemove, onRemove }: LineItemRowProps) {
           />
         ))}
       </div>
-      <Button
-        type="button"
-        variant="ghost"
-        size="icon"
-        className="mt-6"
-        aria-label={`Remove item ${index + 1}`}
-        disabled={!canRemove}
-        onClick={onRemove}
-      >
-        <Trash2 />
-      </Button>
     </div>
   )
 }

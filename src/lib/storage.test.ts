@@ -1,6 +1,14 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { recalcItem } from './recalc'
-import { loadInvoices, saveInvoices, STORAGE_KEY } from './storage'
+import { EMPTY_COMPANY } from './company'
+import {
+  COMPANY_KEY,
+  loadCompany,
+  loadInvoices,
+  saveCompany,
+  saveInvoices,
+  STORAGE_KEY,
+} from './storage'
 import type { Invoice } from './types'
 
 const invoice: Invoice = {
@@ -66,5 +74,36 @@ describe('storage', () => {
     expect(loadInvoices()).toEqual([])
     expect(() => saveInvoices([invoice])).not.toThrow()
     expect(warn).toHaveBeenCalledOnce()
+  })
+})
+
+describe('company storage', () => {
+  const company = {
+    ...EMPTY_COMPANY,
+    name: 'My Shop',
+    email: 'shop@example.com',
+    logo: 'data:image/png;base64,AAAA',
+  }
+
+  it('loads what was saved', () => {
+    expect(saveCompany(company)).toBe(true)
+    expect(loadCompany()).toEqual(company)
+  })
+  it.each([
+    ['missing', null],
+    ['corrupt', '{oops'],
+    ['invalid', JSON.stringify({ ...company, logo: 'https://example.com/x.png' })],
+  ])('returns empty details when data is %s', (_, saved) => {
+    if (saved !== null) localStorage.setItem(COMPANY_KEY, saved)
+    expect(loadCompany()).toEqual(EMPTY_COMPANY)
+  })
+  it('reports when storage is full', () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {})
+    vi.stubGlobal('localStorage', {
+      setItem: () => {
+        throw new Error('QuotaExceededError')
+      },
+    })
+    expect(saveCompany(company)).toBe(false)
   })
 })

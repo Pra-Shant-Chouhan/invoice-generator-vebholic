@@ -47,3 +47,35 @@ export function pct(value: number): string {
 export function inputText(value: number): string {
   return inputFormat.format(dropNegativeZero(value))
 }
+
+const MONTHS = [
+  'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
+  'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
+]
+
+/** "2026-01-31" -> "31-Jan-2026". Returns any other text unchanged. */
+export function formatDate(iso: string): string {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso)
+  const month = match && MONTHS[Number(match[2]) - 1]
+  return month ? `${match[3]}-${month}-${match[1]}` : iso
+}
+
+/**
+ * Reads a day-first date ("31-Jan-2026", "31/01/2026") or an ISO date, and
+ * returns it as yyyy-mm-dd, or null if it isn't a real date.
+ */
+export function parseDate(text: string): string | null {
+  const parts = text.trim().split(/[-/.\s]+/)
+  if (parts.length !== 3) return null
+  const [day, month, year] = parts[0].length === 4 ? parts.reverse() : parts
+  if (!/^\d{1,2}$/.test(day) || !/^\d{4}$/.test(year)) return null
+
+  const monthNumber = /^\d{1,2}$/.test(month)
+    ? Number(month)
+    : MONTHS.findIndex((name) => name.toLowerCase() === month.toLowerCase()) + 1
+  const daysInMonth = new Date(Date.UTC(Number(year), monthNumber, 0)).getUTCDate()
+  if (monthNumber < 1 || monthNumber > 12) return null
+  if (Number(day) < 1 || Number(day) > daysInMonth) return null
+
+  return `${year}-${String(monthNumber).padStart(2, '0')}-${day.padStart(2, '0')}`
+}

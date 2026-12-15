@@ -1,6 +1,8 @@
+import { Pencil, Trash2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { TableCell, TableRow } from '@/components/ui/table'
 import { money } from '@/lib/format'
+import { invoiceText } from '@/lib/item'
 import { invoiceTotals } from '@/lib/recalc'
 import type { Invoice } from '@/lib/types'
 import { DownloadButton } from './DownloadButton'
@@ -25,33 +27,38 @@ export function InvoiceRow({
 
   return (
     <TableRow>
-      <TableCell>{invoice.number}</TableCell>
+      <TableCell className="font-medium">{invoice.number}</TableCell>
       <TableCell>{invoice.customer}</TableCell>
-      <TableCell>{invoice.date}</TableCell>
+      <TableCell>{invoiceText(invoice, 'date')}</TableCell>
       <TableCell className="text-right">{invoice.items.length}</TableCell>
       <TableCell className="text-right tabular-nums">
         {money(invoiceTotals(invoice.items).total)}
       </TableCell>
       <TableCell>
-        <div className="flex justify-end gap-2">
+        <div className="flex justify-end gap-1">
           <InvoiceView invoice={invoice} />
-          <DownloadButton invoice={invoice} />
+          <DownloadButton invoice={invoice} iconOnly />
           <Button
             type="button"
-            variant="outline"
+            variant="ghost"
+            size="icon-lg"
+            title="Edit"
             aria-label={`Edit invoice ${invoice.number}`}
             disabled={!canEdit}
             onClick={onEdit}
           >
-            Edit
+            <Pencil />
           </Button>
           <Button
             type="button"
-            variant="destructive"
+            variant="ghost"
+            size="icon-lg"
+            className="text-destructive hover:text-destructive"
+            title="Delete"
             aria-label={`Delete invoice ${invoice.number}`}
             onClick={confirmDelete}
           >
-            Delete
+            <Trash2 />
           </Button>
         </div>
       </TableCell>
