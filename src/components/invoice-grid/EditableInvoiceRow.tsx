@@ -1,0 +1,84 @@
+import { Button } from '@/components/ui/button'
+import { FieldError } from '@/components/ui/field'
+import { Input } from '@/components/ui/input'
+import { TableCell, TableRow } from '@/components/ui/table'
+import { money } from '@/lib/format'
+import { INVOICE_FIELDS } from '@/lib/item'
+import { invoiceTotals } from '@/lib/recalc'
+import { invoiceSchema } from '@/lib/schema'
+import type { Invoice } from '@/lib/types'
+import { EditableItemRow } from './EditableItemRow'
+
+interface EditableInvoiceRowProps {
+  draft: Invoice
+  onChange: (draft: Invoice) => void
+  onSave: (invoice: Invoice) => void
+  onCancel: () => void
+}
+
+export function EditableInvoiceRow({
+  draft,
+  onChange,
+  onSave,
+  onCancel,
+}: EditableInvoiceRowProps) {
+  const result = invoiceSchema.safeParse(draft)
+
+  function errorAt(path: string): string | undefined {
+    return result.error?.issues.find((issue) => issue.path.join('.') === path)
+      ?.message
+  }
+
+  return (
+    <>
+      <TableRow className="border-b-0">
+        {INVOICE_FIELDS.map(({ name, label, type }) => (
+          <TableCell key={name} className="align-top whitespace-normal">
+            <Input
+              type={type}
+              className="min-w-28"
+              aria-label={label}
+              aria-invalid={!!errorAt(name)}
+              autoFocus={name === 'number'}
+              value={draft[name]}
+              onChange={(event) =>
+                onChange({ ...draft, [name]: event.target.value })
+              }
+            />
+            <FieldError>{errorAt(name)}</FieldError>
+          </TableCell>
+        ))}
+        <TableCell className="text-right">{draft.items.length}</TableCell>
+        <TableCell className="text-right tabular-nums">
+          {money(invoiceTotals(draft.items).total)}
+        </TableCell>
+        <TableCell>
+          <div className="flex justify-end gap-2">
+            <Button
+              type="button"
+              disabled={!result.success}
+              onClick={() => {
+                if (result.success) onSave(result.data)
+              }}
+            >
+              Save
+            </Button>
+            <Button type="button" variant="outline" onClick={onCancel}>
+              Cancel
+            </Button>
+          </div>
+        </TableCell>
+      </TableRow>
+      {draft.items.map((item, index) => (
+        <EditableItemRow
+          key={item.id}
+          item={item}
+          errorFor={(name) => errorAt(`items.${index}.${name}`)}
+          onChange={(next) =>
+            onChange({ ...draft, items: draft.items.with(index, next) })
+          }
+        />
+      ))}
+    </>
+  )
+}

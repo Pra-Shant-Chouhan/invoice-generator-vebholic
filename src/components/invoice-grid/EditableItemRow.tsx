@@ -1,0 +1,45 @@
+import { NumberInput } from '@/components/NumberInput'
+import { Field, FieldError, FieldLabel } from '@/components/ui/field'
+import { TableCell, TableRow } from '@/components/ui/table'
+import { ITEM_FIELDS } from '@/lib/item'
+import { recalcItem } from '@/lib/recalc'
+import type { ItemField, LineItem } from '@/lib/types'
+
+interface EditableItemRowProps {
+  item: LineItem
+  errorFor: (name: ItemField) => string | undefined
+  onChange: (item: LineItem) => void
+}
+
+export function EditableItemRow({
+  item,
+  errorFor,
+  onChange,
+}: EditableItemRowProps) {
+  return (
+    <TableRow>
+      <TableCell colSpan={6} className="whitespace-normal">
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-7">
+          {ITEM_FIELDS.map(({ name, label }) => {
+            const id = `edit-${item.id}-${name}`
+            const error = errorFor(name)
+            return (
+              <Field key={name} data-invalid={!!error}>
+                <FieldLabel htmlFor={id}>{label}</FieldLabel>
+                <NumberInput
+                  id={id}
+                  value={item[name]}
+                  onChange={(value) =>
+                    onChange(recalcItem({ ...item, [name]: value }, name))
+                  }
+                  aria-invalid={!!error}
+                />
+                <FieldError>{error}</FieldError>
+              </Field>
+            )
+          })}
+        </div>
+      </TableCell>
+    </TableRow>
+  )
+}

@@ -1,5 +1,11 @@
 import type { ItemField, LineItem } from './types'
 
+export const INVOICE_FIELDS = [
+  { name: 'number', label: 'Invoice number', type: 'text' },
+  { name: 'customer', label: 'Customer', type: 'text' },
+  { name: 'date', label: 'Date', type: 'date' },
+] as const
+
 export const ITEM_FIELDS: readonly { name: ItemField; label: string }[] = [
   { name: 'qty', label: 'Qty' },
   { name: 'price', label: 'Price' },

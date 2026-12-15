@@ -11,17 +11,11 @@ import {
 } from '@/components/ui/card'
 import { Field, FieldError, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
-import { newItem } from '@/lib/item'
+import { INVOICE_FIELDS, newItem } from '@/lib/item'
 import { invoiceSchema } from '@/lib/schema'
 import type { Invoice } from '@/lib/types'
 import { FormTotals } from './FormTotals'
 import { LineItemRow } from './LineItemRow'
-
-const DETAILS = [
-  { name: 'number', label: 'Invoice number', type: 'text' },
-  { name: 'customer', label: 'Customer', type: 'text' },
-  { name: 'date', label: 'Date', type: 'date' },
-] as const
 
 function newInvoice(): Invoice {
   return {
@@ -59,7 +53,7 @@ export function InvoiceForm({ onAdd }: { onAdd: (invoice: Invoice) => void }) {
           </CardHeader>
           <CardContent className="flex flex-col gap-4">
             <div className="grid gap-4 sm:grid-cols-3">
-              {DETAILS.map(({ name, label, type }) => (
+              {INVOICE_FIELDS.map(({ name, label, type }) => (
                 <Field key={name} data-invalid={!!formState.errors[name]}>
                   <FieldLabel htmlFor={name}>{label}</FieldLabel>
                   <Input

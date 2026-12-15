@@ -1,16 +1,30 @@
 import {
   Table,
   TableBody,
-  TableCell,
   TableHead,
   TableHeader,
   TableRow,
 } from '@/components/ui/table'
-import { money } from '@/lib/format'
-import { invoiceTotals } from '@/lib/recalc'
 import type { Invoice } from '@/lib/types'
+import { EditableInvoiceRow } from './EditableInvoiceRow'
+import { InvoiceRow } from './InvoiceRow'
 
-export function InvoiceGrid({ invoices }: { invoices: Invoice[] }) {
+interface InvoiceGridProps {
+  invoices: Invoice[]
+  /** Draft copy of the invoice being edited, if any. */
+  editing: Invoice | null
+  onEditingChange: (draft: Invoice | null) => void
+  onSave: (invoice: Invoice) => void
+  onDelete: (id: string) => void
+}
+
+export function InvoiceGrid({
+  invoices,
+  editing,
+  onEditingChange,
+  onSave,
+  onDelete,
+}: InvoiceGridProps) {
   return (
     <Table>
       <TableHeader>
@@ -20,20 +34,30 @@ export function InvoiceGrid({ invoices }: { invoices: Invoice[] }) {
           <TableHead>Date</TableHead>
           <TableHead className="text-right">Items</TableHead>
           <TableHead className="text-right">Total</TableHead>
+          <TableHead className="text-right">Actions</TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
-        {invoices.map((invoice) => (
-          <TableRow key={invoice.id}>
-            <TableCell>{invoice.number}</TableCell>
-            <TableCell>{invoice.customer}</TableCell>
-            <TableCell>{invoice.date}</TableCell>
-            <TableCell className="text-right">{invoice.items.length}</TableCell>
-            <TableCell className="text-right tabular-nums">
-              {money(invoiceTotals(invoice.items).total)}
-            </TableCell>
-          </TableRow>
-        ))}
+        {invoices.map((invoice) =>
+          editing?.id === invoice.id ? (
+            <EditableInvoiceRow
+              key={invoice.id}
+              draft={editing}
+              onChange={onEditingChange}
+              onSave={onSave}
+              onCancel={() => onEditingChange(null)}
+            />
+          ) : (
+            <InvoiceRow
+              key={invoice.id}
+              invoice={invoice}
+              // Starting a second edit would silently discard the first.
+              canEdit={editing === null}
+              onEdit={() => onEditingChange(structuredClone(invoice))}
+              onDelete={() => onDelete(invoice.id)}
+            />
+          ),
+        )}
       </TableBody>
     </Table>
   )
